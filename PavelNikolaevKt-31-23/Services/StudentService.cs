@@ -1,4 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using PavelNikolaevKt_31_23.Database;
 using PavelNikolaevKt_31_23.Filters;
 using PavelNikolaevKt_31_23.Interfaces;
@@ -16,7 +20,7 @@ namespace PavelNikolaevKt_31_23.Services
         {
             var query = _context.Students.AsQueryable();
 
-            // 1. ФИЛЬТР ПО ГРУППЕ (вот этого блока, скорее всего, не хватает)
+            // 1. ФИЛЬТР ПО ГРУППЕ
             if (!string.IsNullOrWhiteSpace(filter.GroupName))
             {
                 query = query.Where(s => s.Group != null &&
