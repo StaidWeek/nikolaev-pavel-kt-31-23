@@ -16,15 +16,29 @@ namespace PavelNikolaevKt_31_23.Services
         {
             var query = _context.Students.AsQueryable();
 
+            // 1. ФИЛЬТР ПО ГРУППЕ (вот этого блока, скорее всего, не хватает)
             if (!string.IsNullOrWhiteSpace(filter.GroupName))
-                query = query.Where(s => s.Group != null && s.Group.Name != null && s.Group.Name == filter.GroupName);
+            {
+                query = query.Where(s => s.Group != null &&
+                                         s.Group.Name == filter.GroupName);
+            }
 
+            // 2. ФИЛЬТР ПО ФИО
             if (!string.IsNullOrWhiteSpace(filter.FullName))
+            {
                 query = query.Where(s => (s.FirstName != null && s.FirstName.Contains(filter.FullName)) ||
                                          (s.LastName != null && s.LastName.Contains(filter.FullName)));
+            }
 
+            // 3. ФИЛЬТР ПО УДАЛЕНИЮ
             if (filter.IsDeleted.HasValue)
+            {
                 query = query.Where(s => s.IsDeleted == filter.IsDeleted.Value);
+            }
+            else
+            {
+                query = query.Where(s => !s.IsDeleted); // По умолчанию скрываем удаленных
+            }
 
             return await query.Include(s => s.Group).ToListAsync(token);
         }

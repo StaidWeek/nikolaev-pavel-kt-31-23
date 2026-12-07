@@ -16,11 +16,19 @@ namespace PavelNikolaevKt_31_23.Services
         {
             var query = _context.Disciplines.AsQueryable();
 
+            // Фильтр по названию
             if (!string.IsNullOrWhiteSpace(filter.Name))
                 query = query.Where(d => d.Name != null && d.Name.Contains(filter.Name));
 
+            // Фильтр по удалению (по умолчанию выводим только НЕудаленные)
             if (filter.IsDeleted.HasValue)
+            {
                 query = query.Where(d => d.IsDeleted == filter.IsDeleted.Value);
+            }
+            else
+            {
+                query = query.Where(d => !d.IsDeleted); // Если фильтр не задан, скрываем удаленные
+            }
 
             return await query.ToListAsync(token);
         }

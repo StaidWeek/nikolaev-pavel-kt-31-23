@@ -22,8 +22,11 @@ namespace PavelNikolaevKt_31_23.Services
             if (filter.Course.HasValue)
                 query = query.Where(g => g.Course == filter.Course.Value);
 
+            // ЛОГИКА УДАЛЕНИЯ:
             if (filter.IsDeleted.HasValue)
                 query = query.Where(g => g.IsDeleted == filter.IsDeleted.Value);
+            else
+                query = query.Where(g => !g.IsDeleted); // По умолчанию скрываем удаленные
 
             return await query.Include(g => g.Specialty).ToListAsync(token);
         }

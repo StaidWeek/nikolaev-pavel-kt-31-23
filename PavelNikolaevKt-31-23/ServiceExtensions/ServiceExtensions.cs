@@ -11,6 +11,7 @@ namespace PavelNikolaevKt_31_23.ServiceExtensions
             services.AddScoped<IGroupService, GroupService>();
             services.AddScoped<IDisciplineService, DisciplineService>();
             services.AddScoped<IGradeService, GradeService>();
+            services.AddScoped<ISpecialtyService, SpecialtyService>();
             return services;
         }
     }

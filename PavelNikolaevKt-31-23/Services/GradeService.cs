@@ -15,8 +15,13 @@ namespace PavelNikolaevKt_31_23.Services
         public async Task<double> GetAverageGradeBySubjectInGroupAsync(int disciplineId, int groupId, CancellationToken token)
         {
             var avg = await _context.Grades
-                .Where(g => g.DisciplineId == disciplineId && g.Student != null && g.Student.GroupId == groupId)
+                .Where(g => g.DisciplineId == disciplineId
+                         && g.Discipline != null && !g.Discipline.IsDeleted // Дисциплина не удалена
+                         && g.Student != null && !g.Student.IsDeleted // Студент не удален
+                         && g.Student.Group != null && !g.Student.Group.IsDeleted // Группа не удалена
+                         && g.Student.GroupId == groupId) // Уточняем ID группы
                 .AverageAsync(g => (double?)g.Value, token);
+
             return avg ?? 0;
         }
 
@@ -24,7 +29,10 @@ namespace PavelNikolaevKt_31_23.Services
         public async Task<int?> GetStudentGradeBySubjectAsync(int studentId, int disciplineId, CancellationToken token)
         {
             var grade = await _context.Grades
-                .FirstOrDefaultAsync(g => g.StudentId == studentId && g.DisciplineId == disciplineId, token);
+                .FirstOrDefaultAsync(g => g.StudentId == studentId
+                                       && g.DisciplineId == disciplineId
+                                       && g.Student != null && !g.Student.IsDeleted // Проверка
+                                       && g.Discipline != null && !g.Discipline.IsDeleted, token); // Проверка
             return grade?.Value;
         }
 
@@ -32,8 +40,11 @@ namespace PavelNikolaevKt_31_23.Services
         public async Task<double> GetAverageGradeByCourseAsync(int course, CancellationToken token)
         {
             var avg = await _context.Grades
-                .Where(g => g.Student != null && g.Student.Group != null && g.Student.Group.Course == course)
+                .Where(g => g.Student != null && !g.Student.IsDeleted
+                         && g.Student.Group != null && !g.Student.Group.IsDeleted
+                         && g.Student.Group.Course == course)
                 .AverageAsync(g => (double?)g.Value, token);
+
             return avg ?? 0;
         }
 
@@ -61,12 +72,12 @@ namespace PavelNikolaevKt_31_23.Services
                 return 0;
 
             var avg = await _context.Grades
-                .Where(g => g.Discipline != null &&
-                            !g.Discipline.IsDeleted &&
-                            g.Discipline.Name == disciplineName)
+                .Where(g => g.Discipline != null && !g.Discipline.IsDeleted
+                         && g.Discipline.Name == disciplineName
+                         && g.Student != null && !g.Student.IsDeleted) // Игнорируем удаленных студентов
                 .AverageAsync(g => (double?)g.Value, token);
 
-            return avg ?? 0; // Если оценок нет, вернет 0
+            return avg ?? 0;
         }
     }
 }
